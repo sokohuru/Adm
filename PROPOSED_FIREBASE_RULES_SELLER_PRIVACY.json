@@ -45,10 +45,10 @@
           ".validate": "auth != null || (newData.isString() && newData.val().length <= 100)"
         },
         "riderCommission": {
-          ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+          ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) && newData.isNumber() && newData.val() >= 0"
         },
         "totalProfit": {
-          ".validate": "auth != null || newData.isNumber()"
+          ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) && newData.isNumber()"
         },
         "$other": {
           ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
