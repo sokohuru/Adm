@@ -1,0 +1,89 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sh_products": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+    },
+    "sh_sellers_public": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+    },
+    "sh_sellers": {
+      ".read": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+    },
+    "sh_site_images": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+    },
+    "sh_product_images": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+    },
+    "sh_orders": {
+      "$orderId": {
+        ".read": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)",
+        ".write": "(auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)) || (auth == null && !data.exists() && $orderId.matches(/^web_[A-Za-z0-9_-]{8,80}$/) && newData.hasChildren(['id','date','source','customer','phone','address','items','subtotal','deliveryFee','status','paymentStatus']) && newData.child('id').val() === $orderId && newData.child('source').val() === 'storefront' && newData.child('status').val() === 'pending' && newData.child('paymentStatus').val() === 'unpaid' && newData.child('customer').isString() && newData.child('customer').val().length <= 100 && newData.child('phone').isString() && newData.child('phone').val().matches(/^[0-9+ ()-]{7,20}$/) && newData.child('address').isString() && newData.child('address').val().length <= 300 && newData.child('subtotal').isNumber() && newData.child('subtotal').val() >= 0 && newData.child('subtotal').val() <= 10000000 && newData.child('deliveryFee').isNumber() && newData.child('deliveryFee').val() >= 0 && newData.child('deliveryFee').val() <= 100000 && newData.child('items').hasChildren())",
+        ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) || (newData.hasChildren(['id','date','source','customer','phone','address','items','subtotal','deliveryFee','status','paymentStatus']) && newData.child('id').isString() && newData.child('date').isString() && newData.child('source').val() === 'storefront' && newData.child('customer').isString() && newData.child('phone').isString() && newData.child('address').isString() && newData.child('items').hasChildren() && newData.child('subtotal').isNumber() && newData.child('deliveryFee').isNumber() && newData.child('status').val() === 'pending' && newData.child('paymentStatus').val() === 'unpaid')",
+        "items": {
+          "$itemKey": {
+            ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) || (newData.hasChildren(['productId','productName','qty','price','unit','sellerId']) && newData.child('productId').isString() && newData.child('productName').isString() && newData.child('productName').val().length <= 150 && newData.child('qty').isNumber() && newData.child('qty').val() > 0 && newData.child('qty').val() <= 10000 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 10000000 && newData.child('unit').isString() && newData.child('sellerId').isString())"
+          }
+        },
+        "ref": {
+          ".validate": "auth != null || (newData.isString() && newData.val().length <= 100)"
+        },
+        "notes": {
+          ".validate": "auth != null || (newData.isString() && newData.val().length <= 1000)"
+        },
+        "email": {
+          ".validate": "auth != null || (newData.isString() && newData.val().length <= 254)"
+        },
+        "riderId": {
+          ".validate": "auth != null || (newData.isString() && newData.val().length <= 100)"
+        },
+        "riderCommission": {
+          ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+        },
+        "totalProfit": {
+          ".validate": "auth != null || newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
+        }
+      }
+    },
+    "sh_reviews": {
+      ".read": true,
+      "site": {
+        "$reviewId": {
+          ".write": "(auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)) || (auth == null && !data.exists())",
+          ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) || (newData.hasChildren(['name','location','text','rating','date','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('location').isString() && newData.child('location').val().length <= 100 && newData.child('text').isString() && newData.child('text').val().length <= 1000 && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('date').isString() && newData.child('ts').isNumber())",
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "sellers": {
+        "$sellerId": {
+          "$reviewId": {
+            ".write": "(auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)) || (auth == null && !data.exists())",
+            ".validate": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true) || (newData.hasChildren(['name','location','text','rating','date','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('location').isString() && newData.child('location').val().length <= 100 && newData.child('text').isString() && newData.child('text').val().length <= 1000 && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('date').isString() && newData.child('ts').isNumber())",
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "sh_admins": {
+      ".read": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)",
+      "$uid": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.val() === true"
+      }
+    }
+  }
+}
