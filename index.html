@@ -2221,7 +2221,7 @@ function onAllLoaded(){
 // ═══════════════════════════════════════════════════════════════
 function startListeners(){
   onValue(r('sh_admins'), snap=>{
-    admins=snap2arr(snap);
+    admins=Object.keys(snap.val()||{}).filter(id=>(snap.val()||{})[id]===true).map(id=>({id,name:id===auth.currentUser?.uid?(auth.currentUser.email||'Administrator'):'Administrator',username:'',role:'admin'}));
     // Security migration: never create a default administrator or store passwords in Realtime Database.
     markLoaded('admins');
     if(appReady&&currentPage==='users') renderUsers();
@@ -2718,10 +2718,10 @@ function launchApp(){
 }
 
 window.selectRole=function(role){
-  loginRole=role;
-  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('rt-'+role).classList.add('active');
   if(role!=='admin'){ showErr('Seller and rider sign-in will be restored after their accounts are migrated to Firebase Authentication.'); return; }
+  loginRole='admin';
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('rt-admin').classList.add('active');
   document.getElementById('lg-username-label').textContent='Email address';
   document.getElementById('lg-username').placeholder='admin@example.com';
   document.getElementById('lg-pass-label').textContent='Password';
