@@ -84,6 +84,10 @@
         ".write": "auth != null && auth.token.admin === true",
         ".validate": "newData.val() === true"
       }
+    },
+    "sh_riders": {
+      ".read": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)"
     }
   }
 }
