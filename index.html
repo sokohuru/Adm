@@ -4048,7 +4048,14 @@ window.saveSeller=function(){
   const sid=editSellerId||uid();
   const existPic=editSellerId?(sellers.find(x=>x.id===editSellerId)||{}).pic||'':'';
   const data={id:sid,name,phone,location:document.getElementById('s-location').value.trim(),category:document.getElementById('s-category').value,pin:document.getElementById('s-pin').value||'1234',commission:parseInt(document.getElementById('s-commission').value)||10,notes:document.getElementById('s-notes').value,pic:picData.s||existPic};
+  // Keep the full operational record private to authenticated admins.
   dbSet('sh_sellers/'+sid,data);
+  // Publish only storefront-safe seller fields to the public catalogue path.
+  dbSet('sh_sellers_public/'+sid,{
+    id:sid,name,category:data.category,location:data.location,
+    pic:data.pic,online:!!data.online,tagline:String(data.tagline||''),
+    whatsapp:phone,status:data.status||'active'
+  });
   // If new seller has a pic, seed sh_seller_images/profile too
   if(data.pic && !editSellerId){
     dbUpd('sh_seller_images/'+sid,{profile:data.pic});
@@ -4056,7 +4063,7 @@ window.saveSeller=function(){
   toast(editSellerId?'Seller updated — live on site 🟢':'Seller added — now visible on Our Sellers page 🟢','success');
   window.closeModal('seller-modal');
 };
-window.delSeller=function(id){ if(!confirm('Delete this seller?')) return; dbDel('sh_sellers/'+id); toast('Seller deleted','info'); };
+window.delSeller=function(id){ if(!confirm('Delete this seller?')) return; dbDel('sh_sellers/'+id); dbDel('sh_sellers_public/'+id); toast('Seller deleted','info'); };
 
 // ═══════════════════════════════════════════════════════════════
 // ██  RIDER CRUD
