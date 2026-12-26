@@ -1005,6 +1005,14 @@ tbody tr:nth-child(20){animation-delay:.46s}
 .notif-item{animation:rowIn .2s ease both;}
 
 </style>
+<style id="mobile-viewport-fix">
+@media (max-width: 768px) {
+ html, body { width:100%; max-width:100%; overflow-x:hidden; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+ input, select, textarea, .lf-input, .search-wrap input { font-size:16px !important; }
+ input, select, textarea { max-width:100%; }
+ #content { min-width:0; }
+}
+</style>
 <body>
 
 <!-- LOGIN -->
