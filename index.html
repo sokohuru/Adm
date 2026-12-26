@@ -1237,7 +1237,7 @@ tbody tr:nth-child(20){animation-delay:.46s}
     <div id="page-sellers" class="page">
       <div class="page-hdr">
         <div class="ph-left"><div class="ph-label">Management</div><h2>Sellers</h2></div>
-        <div class="ph-actions"><button class="btn-pri" onclick="openModal('seller-modal')">+ Add Seller</button></div>
+        <div class="ph-actions"><button class="btn-sec" onclick="migrateSellerPublicProfiles()">Publish safe profiles</button><button class="btn-pri" onclick="openModal('seller-modal')">+ Add Seller</button></div>
       </div>
       <div class="filter-bar">
         <div class="search-wrap" id="sw-sellers">
@@ -3181,6 +3181,37 @@ window.fulfillRestock=function(productId){
 // ═══════════════════════════════════════════════════════════════
 // ██  SELLERS
 // ═══════════════════════════════════════════════════════════════
+// One-time privacy-safe migration: copy only storefront-approved fields.
+// Phone numbers are deliberately excluded until each seller has consented to public WhatsApp display.
+window.migrateSellerPublicProfiles=async function(){
+  if(!auth.currentUser){toast('Sign in as an administrator first','error');return;}
+  if(!sellers.length){toast('No seller records are loaded yet','error');return;}
+  const count=sellers.length;
+  if(!confirm('Publish '+count+' seller profiles using only name, category, location, profile image, online status and approved tagline? Phone numbers, PINs, commissions and internal notes will NOT be copied.'))return;
+  const updates={};
+  sellers.forEach(s=>{
+    if(!s||!s.id)return;
+    updates['sh_sellers_public/'+s.id]={
+      id:s.id,
+      name:String(s.name||''),
+      category:String(s.category||''),
+      location:String(s.location||''),
+      pic:String(s.pic||''),
+      online:!!s.online,
+      tagline:String(s.tagline||''),
+      whatsapp:'',
+      status:String(s.status||'active')
+    };
+  });
+  try{
+    await update(r('/'),updates);
+    toast('Published '+Object.keys(updates).length+' privacy-safe seller profiles. WhatsApp contacts remain hidden pending consent.','success');
+  }catch(err){
+    console.error('Seller profile migration failed:',err);
+    toast('Migration failed: '+(err.message||'Check admin database permissions'),'error');
+  }
+};
+
 function renderSellers(){
   const q=(document.getElementById('sellers-search')||{value:''}).value.toLowerCase();
   const cf=(document.getElementById('sellers-cat-f')||{value:''}).value;
