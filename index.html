@@ -2225,25 +2225,25 @@ function startListeners(){
     // Security migration: never create a default administrator or store passwords in Realtime Database.
     markLoaded('admins');
     if(appReady&&currentPage==='users') renderUsers();
-  }, ()=>syncDot(false));
+  }, err=>{ console.error('Soko Huru admins listener failed:',err); markLoaded('admins'); showErr('Could not load admins. Check the Realtime Database read rules for this administrator.'); syncDot(false); });
 
   onValue(r('sh_sellers'), snap=>{
     sellers=snap2arr(snap);
     // Security migration: do not create demo records automatically in production data.
     markLoaded('sellers'); if(appReady) rerender();
-  }, ()=>syncDot(false));
+  }, err=>{ console.error('Soko Huru sellers listener failed:',err); markLoaded('sellers'); showErr('Could not load sellers. Check the Realtime Database read rules for this administrator.'); syncDot(false); });
 
   onValue(r('sh_riders'), snap=>{
     riders=snap2arr(snap);
     // Security migration: do not create demo records automatically in production data.
     markLoaded('riders'); if(appReady) rerender();
-  }, ()=>syncDot(false));
+  }, err=>{ console.error('Soko Huru riders listener failed:',err); markLoaded('riders'); showErr('Could not load riders. Check the Realtime Database read rules for this administrator.'); syncDot(false); });
 
   onValue(r('sh_products'), snap=>{
     products=snap2arr(snap);
     // Security migration: do not create demo records automatically in production data.
     markLoaded('products'); if(appReady) rerender();
-  }, ()=>syncDot(false));
+  }, err=>{ console.error('Soko Huru products listener failed:',err); markLoaded('products'); showErr('Could not load products. Check the Realtime Database read rules for this administrator.'); syncDot(false); });
 
   onValue(r('sh_orders'), snap=>{
     orders=snap2arr(snap);
@@ -2273,7 +2273,7 @@ function startListeners(){
       });
     }
     markLoaded('orders'); if(appReady){ updateOrderBadges(); rerender(); }
-  }, ()=>syncDot(false));
+  }, err=>{ console.error('Soko Huru orders listener failed:',err); markLoaded('orders'); showErr('Could not load orders. Check the Realtime Database read rules for this administrator.'); syncDot(false); });
 
   onValue(r('sh_notifs'), snap=>{
     notifs=snap2arr(snap).sort((a,b)=>(b.time||'').localeCompare(a.time||''));
