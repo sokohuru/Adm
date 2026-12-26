@@ -52,3 +52,16 @@ No production deployment is authorised by this staging document. Do not merge th
 - Do not release the storefront change until the migration callable has populated and the owner has verified `sh_sellers_public` in the database. Otherwise seller cards will be empty.
 - Existing legacy seller `notes` are intentionally not copied to the public tagline because notes may contain internal information. Add a dedicated public tagline field before publishing taglines.
 - Existing source records remain intact for rollback. PIN rotation and a separate rider-private-data migration are still outstanding.
+
+
+## Staff access rules fragment
+
+`STAFF_PRIVACY_RULES_FRAGMENT.json` is a path-level fragment, not a complete replacement for the live rules. It assumes the existing root `.read` and `.write` remain false and must be merged into the complete ruleset carefully.
+
+- `sh_sellers_public` is intentionally public-readable and writable only by a signed-in UID present in `sh_admins`.
+- Legacy `sh_sellers` and `sh_riders` are readable/writable only by a signed-in UID present in `sh_admins`.
+- `sh_admins` retains the supplied membership read rule. Membership writes require the trusted `admin` custom claim.
+- Do not publish this fragment by itself. Validate the complete merged JSON in the Firebase Rules editor and test with authenticated and unauthenticated sessions.
+- This is an interim staff protection design. Seller/rider accounts are not migrated to Firebase Authentication yet; their old PIN fields remain in the legacy records. Do not re-enable seller/rider login or expose these records publicly.
+- The seller migration callable requires both `admin` and `aiHq` custom claims and therefore is not currently callable by the existing membership-only administrator. Deployment also requires Firebase Blaze for Cloud Functions. Do not try to work around this by exposing Admin SDK credentials or weakening rules.
+- Public seller WhatsApp contact is included only because the storefront needs a customer contact route. Confirm that sellers consent to publishing this contact number before migration.
