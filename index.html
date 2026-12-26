@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>SOKO HURU — Portal v4</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
 <style>
@@ -2735,8 +2735,19 @@ window.doLogout=async function(){
   try { await signOut(auth); } catch(err){ showErr('Could not sign out: '+err.message); }
 };
 
+
+// Never leave the administrator portal behind an endless connection overlay.
+const authStartupFailsafe=setTimeout(()=>{
+  const loader=document.getElementById('fb-loader');
+  if(loader){
+    hideLoader();
+    showErr('Connection is taking too long. Check your internet connection, then refresh this page.');
+  }
+},12000);
+
 let authListenersStarted=false;
 onAuthStateChanged(auth, async user=>{
+  clearTimeout(authStartupFailsafe);
   if(!user){
     session=null; lsSet('session',null);
     document.getElementById('main-app').style.display='none';
