@@ -129,7 +129,7 @@ exports.migrateSellerPublicProfiles = onCall({ region: "us-central1" }, async (r
       pic: typeof s.pic === "string" ? s.pic : "",
       online: s.online === true,
       tagline: String(s.tagline || "").slice(0, 240),
-      whatsapp: String(s.whatsapp || s.phone || "").slice(0, 32),
+      whatsapp: "", // Never publish a seller phone number without explicit consent.
       status: String(s.status || "active").slice(0, 32)
     };
   }
