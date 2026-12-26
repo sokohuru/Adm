@@ -3204,7 +3204,7 @@ window.migrateSellerPublicProfiles=async function(){
     };
   });
   try{
-    await update(r('/'),updates);
+    await Promise.all(Object.entries(updates).map(([path,value])=>set(r(path),value)));
     toast('Published '+Object.keys(updates).length+' privacy-safe seller profiles. WhatsApp contacts remain hidden pending consent.','success');
   }catch(err){
     console.error('Seller profile migration failed:',err);
