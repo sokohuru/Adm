@@ -2087,7 +2087,8 @@ tbody tr:nth-child(20){animation-delay:.46s}
 // ██  FIREBASE — SOKO HURU v4
 // ═══════════════════════════════════════════════════════════════
 import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, remove, update, onValue, serverTimestamp }
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, remove, update, onValue, get, serverTimestamp }
                             from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -2103,6 +2104,7 @@ const firebaseConfig = {
 
 const fbApp = initializeApp(firebaseConfig);
 const db    = getDatabase(fbApp);
+const auth  = getAuth(fbApp);
 
 const r      = path => ref(db, path);
 const dbSet  = (path, data) => set(r(path), data);
@@ -2500,7 +2502,7 @@ document.addEventListener('click', function(e){
   }
 }, true);
 
-startListeners();
+// Database listeners are started only after Firebase Auth and administrator membership verification.
 
 // ═══════════════════════════════════════════════════════════════
 // ██  LOCAL STORAGE
@@ -2719,44 +2721,58 @@ window.selectRole=function(role){
   loginRole=role;
   document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('rt-'+role).classList.add('active');
-  document.getElementById('lg-username-label').textContent=role==='admin'?'Username':'Phone Number';
-  document.getElementById('lg-username').placeholder=role==='admin'?'Enter username':'07XX XXX XXX';
-  document.getElementById('lg-pass-label').textContent=role==='admin'?'Password':'PIN (4 digits)';
-  document.getElementById('lg-pass').placeholder=role==='admin'?'••••••':'••••';
-  document.getElementById('login-hint').innerHTML=role!=='admin'?'Use your <strong>phone number</strong> and PIN given by admin.':'';
+  if(role!=='admin'){ showErr('Seller and rider sign-in will be restored after their accounts are migrated to Firebase Authentication.'); return; }
+  document.getElementById('lg-username-label').textContent='Email address';
+  document.getElementById('lg-username').placeholder='admin@example.com';
+  document.getElementById('lg-pass-label').textContent='Password';
+  document.getElementById('lg-pass').placeholder='Firebase account password';
+  document.getElementById('login-hint').textContent='Sign in with the administrator email and password created in Firebase Authentication.';
   document.getElementById('login-error').style.display='none';
 };
 
-window.doLogin=function(){
-  const user=document.getElementById('lg-username').value.trim();
-  const pass=document.getElementById('lg-pass').value.trim();
-  if(!user||!pass){ showErr('Please fill in both fields.'); return; }
+window.doLogin=async function(){
+  const email=document.getElementById('lg-username').value.trim();
+  const pass=document.getElementById('lg-pass').value;
+  if(!email||!pass){ showErr('Enter your Firebase administrator email and password.'); return; }
   document.getElementById('login-error').style.display='none';
-  if(loginRole==='admin'){
-    const a=admins.find(x=>x.username===user&&x.password===pass);
-    if(!a){ showErr('Invalid username or password.'); return; }
-    session={role:'admin',subRole:a.role,id:a.id,name:a.name};
-  } else if(loginRole==='seller'){
-    const s=sellers.find(x=>x.phone===user&&String(x.pin)===String(pass));
-    if(!s){ showErr('Phone or PIN not found. Contact admin.'); return; }
-    session={role:'seller',id:s.id,name:s.name};
-  } else {
-    const r2=riders.find(x=>x.phone===user&&String(x.pin)===String(pass)&&x.status==='active');
-    if(!r2){ showErr('Phone or PIN not found, or account inactive.'); return; }
-    session={role:'rider',id:r2.id,name:r2.name};
-  }
-  lsSet('session',session); launchApp();
+  try { await signInWithEmailAndPassword(auth,email,pass); }
+  catch(err){ showErr(err.code==='auth/invalid-credential'?'Email or password is incorrect.':(err.message||'Sign-in failed.')); }
 };
 
-window.doLogout=function(){
-  // If rider, mark offline on logout
-  if(session&&session.role==='rider') dbUpd('sh_riders/'+session.id,{online:false});
+window.doLogout=async function(){
   session=null; lsSet('session',null);
   document.getElementById('main-app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('lg-username').value='';
   document.getElementById('lg-pass').value='';
+  try { await signOut(auth); } catch(err){ showErr('Could not sign out: '+err.message); }
 };
+
+let authListenersStarted=false;
+onAuthStateChanged(auth, async user=>{
+  if(!user){
+    session=null; lsSet('session',null);
+    document.getElementById('main-app').style.display='none';
+    document.getElementById('login-screen').style.display='flex';
+    hideLoader();
+    return;
+  }
+  try {
+    const membership=await get(r('sh_admins/'+user.uid));
+    if(!membership.exists() || membership.val()!==true){
+      showErr('This Firebase account is not registered as a Soko Huru administrator.');
+      await signOut(auth);
+      return;
+    }
+    session={role:'admin',id:user.uid,name:user.email||'Administrator'};
+    lsSet('session',session);
+    if(!authListenersStarted){ authListenersStarted=true; startListeners(); }
+  } catch(err){
+    showErr('Administrator verification failed. Check Firebase rules and try again.');
+    console.error('Soko Huru auth verification:',err);
+    hideLoader();
+  }
+});
 
 function showErr(msg){ const el=document.getElementById('login-error'); document.getElementById('login-error-text').textContent=msg; el.style.display='flex'; }
 document.getElementById('lg-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') window.doLogin(); });
