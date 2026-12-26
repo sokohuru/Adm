@@ -1,0 +1,29 @@
+{
+  "ai_hq": {
+    ".read": "auth != null && auth.token.admin === true && auth.token.aiHq === true",
+    ".write": false,
+    "tasks": {
+      "$id": {
+        ".write": "auth != null && auth.token.admin === true && auth.token.aiHq === true && !data.exists() && newData.hasChildren(['title','content','createdAt','createdBy','status'])"
+      }
+    },
+    "reports": {
+      "$id": {
+        ".write": "auth != null && auth.token.admin === true && auth.token.aiHq === true && !data.exists() && newData.hasChildren(['title','content','createdAt','createdBy','status'])"
+      }
+    },
+    "content_drafts": {
+      "$id": {
+        ".write": "auth != null && auth.token.admin === true && auth.token.aiHq === true && !data.exists() && newData.hasChildren(['title','content','createdAt','createdBy','status'])"
+      }
+    },
+    "approval_requests": {
+      "$id": {
+        ".write": "auth != null && auth.token.admin === true && auth.token.aiHq === true && !data.exists() && newData.child('status').val() === 'pending_approval' && newData.child('requiresFounderApproval').val() === true"
+      }
+    },
+    "audit": {
+      ".write": false
+    }
+  }
+}
