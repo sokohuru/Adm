@@ -2220,7 +2220,7 @@ function onAllLoaded(){
 function startListeners(){
   onValue(r('sh_admins'), snap=>{
     admins=snap2arr(snap);
-    if(!admins.length) dbSet('sh_admins/a0',{id:'a0',name:'Administrator',username:'admin',password:'admin1234',role:'admin'});
+    // Security migration: never create a default administrator or store passwords in Realtime Database.
     markLoaded('admins');
     if(appReady&&currentPage==='users') renderUsers();
   }, ()=>syncDot(false));
