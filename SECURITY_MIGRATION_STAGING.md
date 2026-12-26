@@ -40,3 +40,15 @@ Status: preparation branch. Nothing in this document has been deployed to produc
 
 ## Release gate
 No production deployment is authorised by this staging document. Do not merge this branch or publish rules until Firebase project access, backups, identity setup, staging tests and rollback are confirmed.
+
+
+## Seller profile privacy split (staged; not deployed)
+
+- The storefront staging client now reads seller cards only from `sh_sellers_public`.
+- The Admin Portal continues to read the existing `sh_sellers` operational records.
+- Admin seller saves now dual-write a deliberately limited public profile (name, category, location, picture, online status, WhatsApp business contact, status) to `sh_sellers_public`.
+- The Functions source now includes owner/AI-HQ-claim-gated `migrateSellerPublicProfiles`, which copies only those approved fields from existing `sh_sellers` records. It retains all source records; it does not delete or overwrite the legacy source.
+- Firebase RTDB rules must be updated before release: public read on `sh_sellers_public`; authenticated administrator-only read/write on `sh_sellers`; no public read on legacy `sh_sellers`. Also protect `sh_riders` as administrator-only. Keep root read/write false.
+- Do not release the storefront change until the migration callable has populated and the owner has verified `sh_sellers_public` in the database. Otherwise seller cards will be empty.
+- Existing legacy seller `notes` are intentionally not copied to the public tagline because notes may contain internal information. Add a dedicated public tagline field before publishing taglines.
+- Existing source records remain intact for rollback. PIN rotation and a separate rider-private-data migration are still outstanding.
