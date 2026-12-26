@@ -2747,8 +2747,8 @@ const authStartupFailsafe=setTimeout(()=>{
 
 let authListenersStarted=false;
 onAuthStateChanged(auth, async user=>{
-  clearTimeout(authStartupFailsafe);
   if(!user){
+    clearTimeout(authStartupFailsafe);
     session=null; lsSet('session',null);
     document.getElementById('main-app').style.display='none';
     document.getElementById('login-screen').style.display='flex';
@@ -2757,6 +2757,7 @@ onAuthStateChanged(auth, async user=>{
   }
   try {
     const membership=await get(r('sh_admins/'+user.uid));
+    clearTimeout(authStartupFailsafe);
     if(!membership.exists() || membership.val()!==true){
       showErr('This Firebase account is not registered as a Soko Huru administrator.');
       await signOut(auth);
