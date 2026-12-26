@@ -1,0 +1,21 @@
+{
+  "sh_admins": {
+    ".read": "auth != null && (auth.token.admin === true || root.child('sh_admins').child(auth.uid).val() === true)",
+    "$uid": {
+      ".write": "auth != null && auth.token.admin === true",
+      ".validate": "newData.val() === true"
+    }
+  },
+  "sh_sellers_public": {
+    ".read": true,
+    ".write": "auth != null && root.child('sh_admins').child(auth.uid).val() === true"
+  },
+  "sh_sellers": {
+    ".read": "auth != null && root.child('sh_admins').child(auth.uid).val() === true",
+    ".write": "auth != null && root.child('sh_admins').child(auth.uid).val() === true"
+  },
+  "sh_riders": {
+    ".read": "auth != null && root.child('sh_admins').child(auth.uid).val() === true",
+    ".write": "auth != null && root.child('sh_admins').child(auth.uid).val() === true"
+  }
+}
