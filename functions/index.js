@@ -6,7 +6,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getAuth } = require("firebase-admin/auth");
 
-initializeApp();
+initializeApp({ databaseURL: "https://admin-sokohuru-default-rtdb.firebaseio.com" });
 const OWNER_UID = defineString("OWNER_UID", { description: "Firebase Auth UID of the Soko Huru owner" });
 
 function requireHq(context) {
@@ -105,4 +105,34 @@ exports.aiHqWrite = onCall({ region: "us-central1" }, async (request) => {
     actorUid: uid, action: "create_" + kind, recordId: ref.key, at: Date.now()
   });
   return { ok: true, id: ref.key, status: record.status };
+});
+
+
+/**
+ * One-time safe seller-profile migration. Copies only approved public fields
+ * from legacy sh_sellers records into sh_sellers_public. Original records are
+ * deliberately retained for rollback and private admin operations.
+ */
+exports.migrateSellerPublicProfiles = onCall({ region: "us-central1" }, async (request) => {
+  requireHq(request);
+  const db = getDatabase();
+  const snap = await db.ref("sh_sellers").get();
+  const legacy = snap.exists() ? snap.val() : {};
+  const updates = {};
+  for (const [id, s] of Object.entries(legacy)) {
+    if (!s || typeof s !== "object") continue;
+    updates["sh_sellers_public/" + id] = {
+      id,
+      name: String(s.name || "").slice(0, 120),
+      category: String(s.category || "").slice(0, 80),
+      location: String(s.location || "").slice(0, 160),
+      pic: typeof s.pic === "string" ? s.pic : "",
+      online: s.online === true,
+      tagline: String(s.tagline || "").slice(0, 240),
+      whatsapp: String(s.whatsapp || s.phone || "").slice(0, 32),
+      status: String(s.status || "active").slice(0, 32)
+    };
+  }
+  if (Object.keys(updates).length) await db.ref().update(updates);
+  return { ok: true, migrated: Object.keys(updates).length, sourceRetained: true };
 });
