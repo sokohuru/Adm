@@ -2229,32 +2229,19 @@ function startListeners(){
 
   onValue(r('sh_sellers'), snap=>{
     sellers=snap2arr(snap);
-    if(!sellers.length&&!loaded.sellers){
-      SITE_SELLERS.forEach(s=>dbSet('sh_sellers/'+s.id,s));
-    }
+    // Security migration: do not create demo records automatically in production data.
     markLoaded('sellers'); if(appReady) rerender();
   }, ()=>syncDot(false));
 
   onValue(r('sh_riders'), snap=>{
     riders=snap2arr(snap);
-    if(!riders.length&&!loaded.riders){
-      [{id:'r1',name:'Peter Odhiambo',phone:'0745678901',area:'Serem–Luanda',commission:80,vehicle:'Motorbike (Boda)',status:'active',pin:'5678',pic:'',online:false},
-       {id:'r2',name:'James Mutiso',phone:'0756789012',area:'Serem–Vihiga Town',commission:75,vehicle:'Motorbike (Boda)',status:'active',pin:'5678',pic:'',online:false}
-      ].forEach(r2=>dbSet('sh_riders/'+r2.id,r2));
-    }
+    // Security migration: do not create demo records automatically in production data.
     markLoaded('riders'); if(appReady) rerender();
   }, ()=>syncDot(false));
 
   onValue(r('sh_products'), snap=>{
     products=snap2arr(snap);
-    if(!products.length&&!loaded.products){
-      [{id:'p1',sellerId:'s1',name:'Tomatoes (1kg)',category:'Produce & Vegetables',cost:30,price:50,stock:80,unit:'kg',sold:12},
-       {id:'p2',sellerId:'s1',name:'Sukuma Wiki (bundle)',category:'Produce & Vegetables',cost:10,price:20,stock:150,unit:'bundle',sold:30},
-       {id:'p3',sellerId:'s2',name:'Unga Wimbi (2kg)',category:'Grain & Cereals',cost:90,price:130,stock:60,unit:'2kg bag',sold:8},
-       {id:'p4',sellerId:'s2',name:'Rice (1kg)',category:'Grain & Cereals',cost:80,price:120,stock:45,unit:'kg',sold:15},
-       {id:'p5',sellerId:'s3',name:"Men's Shirt (Mtumba)",category:'Mtumba Clothing',cost:50,price:150,stock:5,unit:'piece',sold:20}
-      ].forEach(p=>dbSet('sh_products/'+p.id,p));
-    }
+    // Security migration: do not create demo records automatically in production data.
     markLoaded('products'); if(appReady) rerender();
   }, ()=>syncDot(false));
 
@@ -4203,16 +4190,11 @@ window.delProduct=function(id){ if(!confirm('Delete product?')) return; dbDel('s
 let editAdminId=null;
 function clearAdmin(){ editAdminId=null; ['adm-name','adm-username','adm-pass'].forEach(id=>document.getElementById(id).value=''); document.getElementById('admin-modal-title').textContent='Add Admin'; }
 window.saveAdmin=function(){
-  const name=document.getElementById('adm-name').value.trim(), username=document.getElementById('adm-username').value.trim(), pass=document.getElementById('adm-pass').value.trim();
-  if(!name||!username||!pass){ toast('All fields required','error'); return; }
-  if(pass.length<6){ toast('Password min 6 characters','error'); return; }
-  // Bug fix: exclude self when checking duplicate username
-  if(admins.find(a=>a.username===username&&a.id!==editAdminId)){ toast('Username already exists','error'); return; }
-  const id=editAdminId||uid();
-  dbSet('sh_admins/'+id,{id,name,username,password:pass,role:document.getElementById('adm-role').value});
-  toast('Admin saved!','success'); window.closeModal('admin-modal');
+  toast('Administrator accounts are managed in Firebase Authentication and the protected sh_admins UID list. This legacy form is disabled for security.','info');
 };
-window.delAdmin=function(id){ if(!confirm('Remove this admin?')) return; dbDel('sh_admins/'+id); toast('Admin removed','info'); };
+window.delAdmin=function(id){
+  toast('Remove administrator access through the secured Firebase administrator process, not this legacy form.','info');
+};
 
 // ═══════════════════════════════════════════════════════════════
 // ██  NOTIFICATIONS
