@@ -4085,7 +4085,7 @@ window.saveSeller=function(){
   dbSet('sh_sellers_public/'+sid,{
     id:sid,name,category:data.category,location:data.location,
     pic:data.pic,online:!!data.online,tagline:String(data.tagline||''),
-    whatsapp:phone,status:data.status||'active'
+    whatsapp:'',status:data.status||'active'
   });
   // If new seller has a pic, seed sh_seller_images/profile too
   if(data.pic && !editSellerId){
